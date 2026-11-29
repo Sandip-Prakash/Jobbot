@@ -1,0 +1,83 @@
+name: jobbot
+on:
+  schedule:
+    - cron: "*/20 * * * *"          # GitHub may delay scheduled runs by several minutes under load
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "1 dry run (nothing submits or sends) | 2 one-click approval in Notion | 3 auto (needs phase3_approved_by_sandip in guardrails.yaml)"
+        type: choice
+        options: ["1", "2", "3"]
+        default: "1"
+
+concurrency:
+  group: jobbot
+  cancel-in-progress: false         # never run two cycles at once (double-apply protection)
+
+permissions:
+  contents: write                    # only to push the jobbot-state branch
+
+jobs:
+  cycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      # Repo VARIABLE JOBBOT_PHASE controls cron runs. Unset => 1 (dry run).
+      JOBBOT_PHASE: ${{ inputs.phase || vars.JOBBOT_PHASE || '1' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+      APOLLO_API_KEY: ${{ secrets.APOLLO_API_KEY }}
+      GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+      GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+      GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+      NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore state
+        run: |
+          mkdir -p state
+          if git ls-remote --exit-code --heads origin jobbot-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin jobbot-state
+            git archive FETCH_HEAD | tar -x -C state
+          fi
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Fonts the resume engine needs (Carlito = Calibri metrics, Liberation = bullet glyph)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-crosextra-carlito fonts-liberation
+      - run: pip install -e .
+      - run: python -m playwright install --with-deps chromium
+
+      - name: Run one cycle
+        run: python -m jobbot.cli run
+
+      - name: Save state
+        if: always()
+        run: |
+          [ -f state/state.json ] || exit 0
+          git config user.name "jobbot"; git config user.email "jobbot@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin jobbot-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin jobbot-state && git worktree add /tmp/st FETCH_HEAD && git -C /tmp/st checkout -B jobbot-state
+          else
+            git worktree add --orphan -b jobbot-state /tmp/st
+          fi
+          cp state/state.json /tmp/st/state.json
+          rm -rf /tmp/st/packages; [ -d state/packages ] && cp -r state/packages /tmp/st/packages
+          git -C /tmp/st add -A
+          git -C /tmp/st commit -m "state $(date -u +%FT%TZ)" || exit 0
+          git -C /tmp/st push origin jobbot-state
+
+      - name: Upload resumes + log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobbot-${{ github.run_id }}
+          path: |
+            out/resumes/**/Sandip_Prakash_Resume_*.pdf
+            out/resumes/**/*.json
+            out/shots/*.png
+            out/log.jsonl
+          retention-days: 30
+          if-no-files-found: ignore

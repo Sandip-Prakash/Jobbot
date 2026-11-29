@@ -1,0 +1,53 @@
+# Confirmed facts only (Handoff v2 sections 1, 7, 11).
+name: Sandip Prakash Badrappan
+first_name: Sandip
+last_name: Prakash Badrappan
+phone: "(646) 419-9590"
+email: sb2774@cornell.edu            # contact on every application AND the only sending address
+linkedin: https://www.linkedin.com/in/sandipprakash/
+timezone: America/New_York
+
+answers:
+  location: "New York City metro (NJ); open to relocation"
+  authorized_to_work: "Yes"          # F-1 STEM OPT
+  requires_sponsorship: "Yes"        # ALWAYS
+  years_experience: "5 years in marketing/GTM; 7+ years total including engineering"
+  salary_no_band: "$140,000–$160,000, flexible depending on scope."
+  salary_percentile: 0.70            # "upper-middle of the band"
+  salary_round_to: 1000
+  start_date: "Within 2–3 weeks of offer"
+  eeo: "Decline to self-identify"
+  education_highest: "MBA, Cornell SC Johnson College of Business (2026)"
+
+# NOT confirmed: never claim (used by the grounding checker). Matched as whole words/phrases.
+unconfirmed:
+  - Adobe Creative Suite
+  - Photoshop
+  - Illustrator
+  - Canva
+  - hands-on Google Ads
+  - hands-on LinkedIn Ads
+  - LinkedIn Ads
+  - HubSpot certification
+  - HubSpot certified
+  - channel management
+  - 30+ GTMs
+  - 6.5M vehicles
+  - 20+ brands
+  - 10+ years
+  - 8+ years
+
+# Never in outreach or free-text answers
+banned_phrases:
+  - sponsorship
+  - sponsor
+  - visa
+  - relocate
+  - relocation
+  - H-1B
+  - OPT
+  - STEM OPT
+  - passionate about
+  - leverage
+  - synergy
+  - circle back
