@@ -1,0 +1,91 @@
+{
+ "summary": "Product Manager & ex-GM engineer with 7+ years across engineering, product & marketing; turns customer research into requirements, MVPs & AI products that ship and get adopted, from 0→1 discovery to internal AI agents. Cornell MBA (Top 10%).",
+ "jobs": [
+  [
+   "ARYA HEALTH",
+   "$25M-funded Series A healthcare AI company",
+   "New York, NY",
+   "Product Marketing & Growth (AI Product & GTM)",
+   "Aug 2026 – Nov 2026",
+   [
+    "Scoped & shipped internal AI agents (Claude, GitHub, Vercel, HubSpot) with Engineering & Sales, owning requirements, iteration & adoption; cut GTM production time 80% & account research 83%",
+    "Built an AI ad-intelligence workflow that scrapes 6–9 competitors' ads, extracts winning creative patterns, writes scripts with compliance & legal checks and produces on-brand ads, cutting research-to-ad time from ~1 week to ~2 hours",
+    "Mapped 120+ customers' workflows into ROI models: est. $5M+ annual value, 60% less scheduling effort, 15% more care hours"
+   ]
+  ],
+  [
+   "MILLENNIAL LABS",
+   "Marketing agency; clients from startups to the $180B+ Tata Group",
+   "Chennai, India",
+   "Product & Growth Lead (Head of Business & Marketing Strategy)",
+   "Jun 2024 – May 2025",
+   [
+    "Owned Level Up's conversion for 1 year, from VWO-tested enrollment funnels to onboarding, balancing CAC & LTV; ~3x revenue",
+    "Ran pricing experiments on years of Shopify data to find a client's willingness-to-pay; scaled ad spend 10x as revenue tripled",
+    "Led a 28-person cross-functional team with company-wide P&L ownership; won 12 of 15 clients and retained 85%"
+   ]
+  ],
+  [
+   "SPI EDGE",
+   "Startup incubator & venture consulting",
+   "Chennai, India",
+   "AI Product & Venture Consultant (Project Manager, AI Product)",
+   "Jan 2023 – Jun 2024",
+   [
+    "Scoped & built an OpenAI interview-analysis tool with an intern, adopted across 5 of 6 venture studies; scaled output from ~200 to 1,000+ interviews per study and cut insight-to-decision time from 5 days to <1 day",
+    "Led 2,500+ customer interviews across 10 cities, 6+ industries & 5 languages; found 80% of a toddler brand's repeat buyers chose it over rivals, repositioning it before its ₹2.1 crore Shark Tank India raise"
+   ]
+  ],
+  [
+   "KUTUNG DESIGN LABS",
+   "B2B UX agency & Unhide investor",
+   "Chennai, India",
+   "Co-Founder (Unhide) & Growth Strategist",
+   "Jan 2021 – Dec 2022",
+   [
+    "Launched a D2C footwear brand 0→1 in 100 days across 5 cities, owning discovery, pricing & GTM; 60% YoY revenue growth",
+    "Grew LinkedIn reach 7.5x in 3 months with zero budget and launched a 32%-open-rate newsletter that won back dormant clients"
+   ]
+  ],
+  [
+   "GENERAL MOTORS",
+   "via KPIT; top 1% of 1,000+ hires",
+   "Bangalore, India",
+   "Software Engineering (Embedded Systems)",
+   "Jun 2018 – Dec 2020",
+   [
+    "Validated 12,000+ diagnostic test cases at 99.99% accuracy (Python, CANoe, HIL); built UIs used by 20,000+ Cummins engineers"
+   ]
+  ]
+ ],
+ "projects": [
+  [
+   "STEWARD",
+   "AI execution layer for property managers",
+   "New York, NY",
+   "Co-Founder (Product)",
+   "2025 – 2026",
+   [
+    "Turned 30+ landlord interviews into ICP, PRD, MVP scope & pilot pricing; shipped v1 across 2 pilot properties"
+   ]
+  ],
+  [
+   "SAMSUNG TV PLUS",
+   "250M TV sets globally",
+   "New York, NY",
+   "Product Management Consultant, Cornell BigCo Studio",
+   "Jan 2026 – May 2026",
+   [
+    "Led discovery for a 0→1 social co-viewing product with 5 personas & 4 competitive teardowns, narrowing 50+ opportunities to 4",
+    "Defined MVP, requirements & success metrics and built the business case Samsung selected for implementation"
+   ]
+  ]
+ ],
+ "leadership": [
+  "<b>Founder, Cornell Tech Yoga Club:</b> grew it to 60–70 students with monthly classes &amp; workshops; certified instructor, 300+ trained",
+  "<b>Volunteer lead, Government COVID war room:</b> coordinated 5,000+ oxygen units across 9 cities in India's second wave",
+  "<b>Unslop (open-source):</b> LLM skill that scores AI-written copy on 5 trust signals &amp; rewrites what fails; adopted by Millennial Labs",
+  "<b>Growth Lab (Government initiative):</b> trained 350 students across 7 districts; curated TEDx Gateway"
+ ],
+ "skills": "Customer discovery, PRDs & MVP scoping, prioritization, A/B testing, SQL, Python, AI agents (Claude, OpenAI, n8n), Figma"
+}

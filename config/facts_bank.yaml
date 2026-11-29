@@ -1,0 +1,379 @@
+# Facts bank = Handoff v2 section 11 turned into resume bullets.
+# approved: true  -> text comes from Sandip's own pm.json / earlier resumes.
+# approved: false -> DRAFTED by the agent from section 11 for Sandip's approval. Used in phase 1 (dry run) so you can see them;
+#                    phases 2 and 3 refuse to use them until you flip the flag.
+# variants: [full, shorter, ...]. The builder starts at the first and walks down if the generator warns ">2 LINES"/"SHORT" or the page spills.
+#   Rule: a number in every bullet, max 2 lines, second line must fill >50% (else it must be a one-liner).
+# pitch: one clause for outreach, with 1-2 numbers.  lead: which outreach "lead number" row this supports.
+# pri: per-family ordering weight (higher first), from "Base resumes by role family".
+
+orgs:
+  arya:
+    section: jobs
+    name: ARYA HEALTH
+    desc: "$25M-funded Series A healthcare AI company"
+    loc: New York, NY
+    dates: "Aug 2026 – Nov 2026"
+    count: 3
+    titles:
+      pmm: "Product Marketing & Growth (GTM Strategy & Product Marketing)"
+      pm: "Product Marketing & Growth (AI Product & GTM)"
+      creative: "Product Marketing & Growth (Creative AI & GTM)"
+  millennial:
+    section: jobs
+    name: MILLENNIAL LABS
+    desc: "Marketing agency; clients from startups to the $180B+ Tata Group"
+    loc: Chennai, India
+    dates: "Jun 2024 – May 2025"
+    count: 3
+    titles:
+      pmm: "Product Marketing & GTM Lead (Head of Business & Marketing Strategy)"
+      pm: "Product & Growth Lead (Head of Business & Marketing Strategy)"
+      creative: "Creative Strategy & Growth Lead (Head of Business & Marketing Strategy)"
+  spi:
+    section: jobs
+    name: SPI EDGE
+    desc: "Startup incubator & venture consulting"
+    loc: Chennai, India
+    dates: "Jan 2023 – Jun 2024"
+    count: 2
+    titles:
+      pmm: "Customer Insight & Positioning Lead (Project Manager, AI Product)"
+      pm: "AI Product & Venture Consultant (Project Manager, AI Product)"
+      creative: "AI Product & Venture Consultant (Project Manager, AI Product)"
+  kutung:
+    section: jobs
+    name: KUTUNG DESIGN LABS
+    desc: "B2B UX agency & Unhide investor"
+    loc: Chennai, India
+    dates: "Jan 2021 – Dec 2022"
+    count: 2
+    titles: {pmm: "Co-Founder (Unhide) & Growth Strategist", pm: "Co-Founder (Unhide) & Growth Strategist", creative: "Co-Founder (Unhide) & Growth Strategist"}
+  gm:
+    section: jobs
+    name: GENERAL MOTORS
+    desc: "via KPIT; top 1% of 1,000+ hires"
+    loc: Bangalore, India
+    dates: "Jun 2018 – Dec 2020"
+    count: 1
+    titles: {pmm: "Software Engineering (Embedded Systems)", pm: "Software Engineering (Embedded Systems)", creative: "Software Engineering (Embedded Systems)"}
+  steward:
+    section: projects
+    name: STEWARD
+    desc: "AI execution layer for property managers"
+    loc: New York, NY
+    dates: "2025 – 2026"
+    count: 1
+    titles: {pmm: "Co-Founder (Product)", pm: "Co-Founder (Product)", creative: "Co-Founder (Product)"}
+  samsung:
+    section: projects
+    name: SAMSUNG TV PLUS
+    desc: "250M TV sets globally"
+    loc: New York, NY
+    dates: "Jan 2026 – May 2026"
+    count: 2
+    titles: {pmm: "Product Management Consultant, Cornell BigCo Studio", pm: "Product Management Consultant, Cornell BigCo Studio", creative: "Product Management Consultant, Cornell BigCo Studio"}
+
+summaries:
+  pmm: "{title} & ex-GM engineer with 5 years in marketing/GTM and 7+ years overall; owns positioning, pricing, launches & sales enablement, from a first-PMM sales kit to AI agents that cut GTM production time 80%. Cornell MBA (Top 10%)."
+  pm: "{title} & ex-GM engineer with 7+ years across engineering, product & marketing; turns customer research into requirements, MVPs & AI products that ship and get adopted, from 0→1 discovery to internal AI agents. Cornell MBA (Top 10%)."
+  creative: "{title} & ex-GM engineer with 5 years in marketing/GTM and 7+ years overall; built an AI ad workflow that cut research-to-ad time from ~1 week to ~2 hours and tests creative that lifted client ROAS ~2x to 7x. Cornell MBA (Top 10%)."
+
+# Skills line: only items from this vocabulary (all confirmed). Items whose keyword appears in the JD move to the front.
+skills_default:
+  pmm: [Positioning & messaging, Pricing & packaging, GTM planning, Launches, Sales enablement, Competitive analysis, ROI modeling, HubSpot, SQL]
+  pm: [Customer discovery, PRDs & MVP scoping, Prioritization, A/B testing, SQL, Python, "AI agents (Claude, OpenAI, n8n)", Figma]
+  creative: [Creative testing, AI ad workflows, "AI agents (Claude, OpenAI, n8n)", Scripting & direction, A/B testing, Meta & Google ROAS, HubSpot, Python]
+skills_vocab:   # keyword in JD (lowercase) -> item
+  positioning: Positioning & messaging
+  messaging: Positioning & messaging
+  pricing: Pricing & packaging
+  packaging: Pricing & packaging
+  launch: Launches
+  enablement: Sales enablement
+  battlecard: Battlecards
+  competitive: Competitive analysis
+  roi: ROI modeling
+  hubspot: HubSpot
+  sql: SQL
+  python: Python
+  figma: Figma
+  prioritiz: Prioritization
+  a/b: A/B testing
+  experiment: A/B testing
+  vwo: VWO
+  mailchimp: Mailchimp
+  lifecycle: Lifecycle email
+  shopify: Shopify
+  prd: PRDs & MVP scoping
+  discovery: Customer discovery
+  research: Customer research
+  agent: "AI agents (Claude, OpenAI, n8n)"
+  n8n: n8n
+  creative: Creative testing
+  video: Video scripting & direction
+  roas: Meta & Google ROAS
+  analytics: Analytics
+
+bullets:
+  # ---------------- ARYA ----------------
+  - id: arya-agents-pm
+    org: arya
+    approved: true            # pm.json
+    pri: {pm: 5, pmm: 4, creative: 1}
+    tags: [ai, agents, product, automation, hubspot, claude, engineering]
+    lead: [ai_technical, founding]
+    variants:
+      - "Scoped & shipped internal AI agents (Claude, GitHub, Vercel, HubSpot) with Engineering & Sales, owning requirements, iteration & adoption; cut GTM production time 80% & account research 83%"
+      - "Shipped internal AI agents with Engineering & Sales, cutting GTM production time 80% & account research 83%"
+    pitch: "the positioning, sales kit and AI agents I built as Arya Health's first product marketer cut GTM production time 80%"
+  - id: arya-agents-pmm
+    org: arya
+    approved: false
+    pri: {pmm: 5, pm: 2, creative: 2}
+    tags: [ai, agents, gtm, enablement, automation, hubspot]
+    lead: [ai_technical, founding]
+    variants:
+      - "Built AI agents (Claude, GitHub, Vercel, HubSpot) with Engineering & Sales to automate GTM production & account research; GTM production time fell 80% (7–10 days to ~2) and account research time 83%"
+      - "Built AI agents with Engineering & Sales; GTM production time fell 80% (7–10 days to ~2) & account research 83%"
+    pitch: "I built AI agents that cut GTM production time 80% and account research time 83%"
+  - id: arya-kit
+    org: arya
+    approved: false
+    pri: {pmm: 6, pm: 2, creative: 1}
+    tags: [positioning, messaging, enablement, battlecards, case studies, first product marketer, sales kit, launch, gtm]
+    lead: [founding]
+    variants:
+      - "As Arya's first product marketer, built the positioning & sales kit for 8 AI workflows (one-pagers, battlecards, case studies, decks, ROI calculator), refined with HubSpot pipeline data"
+      - "Arya's first product marketer: built positioning & a sales kit for 8 AI workflows"
+    pitch: "As Arya Health's first product marketer, I built the positioning and sales kit for 8 AI workflows"
+  - id: arya-roi
+    org: arya
+    approved: true            # pm.json
+    pri: {pmm: 4, pm: 3, creative: 1}
+    tags: [roi, value, customers, business case, healthcare, ai, pricing]
+    lead: [ai_technical, sales]
+    variants:
+      - "Mapped 120+ customers' workflows into ROI models: est. $5M+ annual value, 60% less scheduling effort, 15% more care hours"
+      - "Mapped 120+ customers' workflows into ROI models worth est. $5M+ in annual value"
+    pitch: "I mapped 120+ customers' workflows into ROI models worth an estimated $5M+ in annual value"
+  - id: arya-adintel
+    org: arya
+    approved: true            # pm.json
+    pri: {creative: 6, pm: 4, pmm: 2}
+    tags: [creative, ads, ad, competitive, scripts, compliance, ai, workflow, content, genai, video]
+    lead: [creative, ai_technical]
+    variants:
+      - "Built an AI ad-intelligence workflow that scrapes 6–9 competitors' ads, extracts winning creative patterns, writes scripts with compliance & legal checks and produces on-brand ads, cutting research-to-ad time from ~1 week to ~2 hours"
+      - "Built an AI ad workflow that analyzes 6–9 competitors' ads and produces on-brand ads, cutting research-to-ad time from ~1 week to ~2 hours"
+    pitch: "I built an AI ad workflow that took research-to-ad from about a week to about 2 hours"
+  - id: arya-email
+    org: arya
+    approved: false
+    pri: {pmm: 2, creative: 1}
+    tags: [email, campaigns, hubspot, pipeline, lifecycle, messaging]
+    lead: [growth]
+    variants:
+      - "Analyzed HubSpot pipelines to refine messaging and ran email campaigns at a ~27% open rate"
+    pitch: "I ran email campaigns at a ~27% open rate and used HubSpot pipeline data to sharpen messaging"
+
+  # ---------------- MILLENNIAL ----------------
+  - id: mil-levelup
+    org: millennial
+    approved: true            # pm.json
+    pri: {pm: 6, creative: 3, pmm: 3}
+    tags: [conversion, funnel, onboarding, growth, cac, ltv, vwo, experiments, revenue, enrollment]
+    lead: [growth]
+    variants:
+      - "Owned Level Up's conversion for 1 year, from VWO-tested enrollment funnels to onboarding, balancing CAC & LTV; ~3x revenue"
+      - "Owned Level Up's conversion for 1 year through VWO-tested funnels, balancing CAC & LTV; ~3x revenue"
+    pitch: "I took Level Up to ~3x revenue through tested enrollment funnels"
+  - id: mil-pricing
+    org: millennial
+    approved: true            # pm.json
+    pri: {pmm: 6, pm: 4, creative: 1}
+    tags: [pricing, packaging, experiments, shopify, willingness to pay, analytics, revenue]
+    lead: [growth]
+    variants:
+      - "Ran pricing experiments on years of Shopify data to find a client's willingness-to-pay; scaled ad spend 10x as revenue tripled"
+      - "Ran pricing experiments on Shopify data; scaled a client's ad spend 10x as revenue tripled"
+    pitch: "I ran pricing experiments that let a client scale ad spend 10x as revenue tripled"
+  - id: mil-team
+    org: millennial
+    approved: true            # pm.json
+    pri: {pm: 5, pmm: 2, creative: 5}
+    tags: [leadership, team, p&l, retention, clients, management, cross-functional]
+    lead: [team, sales]
+    variants:
+      - "Led a 28-person cross-functional team with company-wide P&L ownership; won 12 of 15 clients and retained 85%"
+      - "Led a 28-person team with company-wide P&L ownership; retained 85% of clients"
+    pitch: "I led a 28-person team with full P&L ownership"
+  - id: mil-gtm
+    org: millennial
+    approved: true            # earlier PDF resume
+    pri: {pmm: 7, pm: 1, creative: 3}
+    tags: [gtm, launch, positioning, messaging, competitive, value proposition, price, roas, channels, paid, meta, google]
+    lead: [growth, founding]
+    variants:
+      - "Led GTM for 10+ clients: competitive landscaping, value-proposition & price-point research, positioning & messaging, then launches across paid, owned & partner channels, lifting ROAS ~2x to 7x"
+      - "Led GTM for 10+ clients, from positioning to launch, lifting ROAS ~2x to 7x on Meta & Google"
+    pitch: "I lifted client ROAS from ~2x to 7x across GTM launches"
+  - id: mil-won
+    org: millennial
+    approved: false
+    pri: {pmm: 3, pm: 1, creative: 2}
+    tags: [sales, pitch, proposal, pricing, clients, closing, pipeline]
+    lead: [sales]
+    variants:
+      - "Won 12 of 15 clients, owning the pitch, proposal, pricing & close"
+    pitch: "I won 12 of Millennial Labs' 15 clients, owning the pitch through the close"
+  - id: mil-nurture
+    org: millennial
+    approved: false
+    pri: {pmm: 1, creative: 1}
+    tags: [email, nurture, mailchimp, hubspot, lifecycle, revenue, crm]
+    lead: [growth]
+    variants:
+      - "Built Mailchimp & HubSpot nurture workflows supporting $2M+ in client revenue"
+    pitch: "I built nurture workflows supporting $2M+ in client revenue"
+  - id: mil-sumangali
+    org: millennial
+    approved: false
+    pri: {creative: 7, pmm: 1}
+    tags: [creative, video, reel, launch, social, content, store, campaign, viral]
+    lead: [creative]
+    variants:
+      - "Launched the Sumangali store across 3 teams: one campaign reel hit 15M views in 15 days and the store posted its highest-ever revenue"
+      - "Launched the Sumangali store across 3 teams; one reel hit 15M views in 15 days"
+    pitch: "one campaign reel I led hit 15M views in 15 days"
+  - id: mil-tata
+    org: millennial
+    approved: false
+    pri: {creative: 3}
+    tags: [creative, film, video, screenplay, direction, brand, content]
+    lead: [creative]
+    variants:
+      - "Wrote & directed a marathon film for the $180B+ Tata Group"
+    pitch: "I wrote and directed a film for the $180B+ Tata Group"
+
+  # ---------------- SPI EDGE ----------------
+  - id: spi-tool
+    org: spi
+    approved: true            # pm.json
+    pri: {pm: 6, pmm: 2, creative: 1}
+    tags: [ai, openai, tool, research, automation, adoption, product, interviews]
+    lead: [ai_technical]
+    variants:
+      - "Scoped & built an OpenAI interview-analysis tool with an intern, adopted across 5 of 6 venture studies; scaled output from ~200 to 1,000+ interviews per study and cut insight-to-decision time from 5 days to <1 day"
+      - "Built an OpenAI interview-analysis tool adopted across 5 of 6 venture studies; analysis time down 92%"
+    pitch: "I built an OpenAI interview-analysis tool that cut analysis time 92%"
+  - id: spi-interviews
+    org: spi
+    approved: true            # pm.json
+    pri: {pm: 5, pmm: 6, creative: 2}
+    tags: [research, customer, interviews, insight, positioning, icp, founders, discovery, voice of customer]
+    lead: [research]
+    variants:
+      - "Led 2,500+ customer interviews across 10 cities, 6+ industries & 5 languages; found 80% of a toddler brand's repeat buyers chose it over rivals, repositioning it before its ₹2.1 crore Shark Tank India raise"
+      - "Led 2,500+ customer interviews across 10 cities, 6+ industries & 5 languages, advising founders of 6 ventures"
+    pitch: "I led 2,500+ customer interviews across 6+ industries"
+  - id: spi-putchi
+    org: spi
+    approved: false
+    pri: {pmm: 2, creative: 1}
+    tags: [lifecycle, push, email, whatsapp, retention, consumer, purchases]
+    lead: [growth]
+    variants:
+      - "Ran Putchi lifecycle campaigns that drove 10%+ of total purchases"
+    pitch: "I ran lifecycle campaigns that drove 10%+ of a consumer app's purchases"
+  - id: spi-testing
+    org: spi
+    approved: false
+    pri: {pm: 1}
+    tags: [testing, experiments, founders, validation, framework]
+    lead: [research]
+    variants:
+      - "Built a testing framework with 25+ founders"
+    pitch: "I built a testing framework with 25+ founders"
+
+  # ---------------- KUTUNG ----------------
+  - id: kut-d2c
+    org: kutung
+    approved: true            # pm.json
+    pri: {pmm: 6, pm: 4, creative: 3}
+    tags: [d2c, launch, 0to1, pricing, gtm, discovery, brand, founder, growth]
+    lead: [founding, growth]
+    variants:
+      - "Launched a D2C footwear brand 0→1 in 100 days across 5 cities, owning discovery, pricing & GTM; 60% YoY revenue growth"
+      - "Launched a D2C footwear brand 0→1 in 100 days across 5 cities; 60% YoY revenue growth"
+    pitch: "I launched a D2C brand 0→1 in 100 days and grew revenue 60% YoY"
+  - id: kut-linkedin
+    org: kutung
+    approved: true            # pm.json
+    pri: {pmm: 3, creative: 4, pm: 1}
+    tags: [linkedin, newsletter, content, reach, organic, email, community]
+    lead: [growth, creative]
+    variants:
+      - "Grew LinkedIn reach 7.5x in 3 months with zero budget and launched a 32%-open-rate newsletter that won back dormant clients"
+      - "Grew LinkedIn reach 7.5x in 3 months with zero budget; newsletter hit a 32% open rate"
+    pitch: "I grew LinkedIn reach 7.5x in 3 months with zero budget"
+  - id: kut-launch
+    org: kutung
+    approved: false
+    pri: {pmm: 1}
+    tags: [amazon, flipkart, marketplace, ecommerce, launch]
+    lead: []
+    variants:
+      - "Launched Unhide on 2 marketplaces, Amazon & Flipkart"
+    pitch: ""
+
+  # ---------------- GM ----------------
+  - id: gm-validation
+    org: gm
+    approved: true            # pm.json
+    pri: {pmm: 1, pm: 3, creative: 1}
+    tags: [engineering, python, testing, ui, technical]
+    lead: [ai_technical]
+    variants:
+      - "Validated 12,000+ diagnostic test cases at 99.99% accuracy (Python, CANoe, HIL); built UIs used by 20,000+ Cummins engineers"
+      - "Validated 12,000+ test cases at 99.99% accuracy (Python, CANoe, HIL); built UIs for 20,000+ engineers"
+    pitch: "I started as an engineer at GM, validating 12,000+ test cases at 99.99% accuracy"
+
+  # ---------------- STEWARD ----------------
+  - id: steward
+    org: steward
+    approved: true            # pm.json
+    pri: {pm: 5, pmm: 3, creative: 1}
+    tags: [product, discovery, icp, prd, mvp, pricing, founder, 0to1]
+    lead: [founding]
+    variants:
+      - "Turned 30+ landlord interviews into ICP, PRD, MVP scope & pilot pricing; shipped v1 across 2 pilot properties"
+      - "Turned 30+ landlord interviews into ICP, PRD & MVP scope; shipped v1 across 2 pilots"
+    pitch: "I turned 30+ landlord interviews into an MVP and shipped v1 across 2 pilot properties"
+
+  # ---------------- SAMSUNG ----------------
+  - id: sam-discovery
+    org: samsung
+    approved: true            # pm.json
+    pri: {pm: 6, pmm: 4, creative: 1}
+    tags: [discovery, product, 0to1, personas, competitive, teardown, opportunities]
+    lead: [research]
+    variants:
+      - "Led discovery for a 0→1 social co-viewing product with 5 personas & 4 competitive teardowns, narrowing 50+ opportunities to 4"
+      - "Led 0→1 discovery with 5 personas & 4 competitive teardowns, narrowing 50+ opportunities to 4"
+    pitch: "I narrowed 50+ opportunities to 4 for a 0→1 Samsung TV Plus product"
+  - id: sam-mvp
+    org: samsung
+    approved: true            # pm.json
+    pri: {pm: 5, pmm: 3, creative: 1}
+    tags: [mvp, requirements, metrics, business case, product]
+    lead: [research]
+    variants:
+      - "Defined MVP, requirements & success metrics for 1 product and built the business case Samsung selected for implementation"
+    pitch: ""
+
+leadership:   # fixed section (pm.json wording)
+  - "<b>Founder, Cornell Tech Yoga Club:</b> grew it to 60–70 students with monthly classes &amp; workshops; certified instructor, 300+ trained"
+  - "<b>Volunteer lead, Government COVID war room:</b> coordinated 5,000+ oxygen units across 9 cities in India's second wave"
+  - "<b>Unslop (open-source):</b> LLM skill that scores AI-written copy on 5 trust signals &amp; rewrites what fails; adopted by Millennial Labs"
+  - "<b>Growth Lab (Government initiative):</b> trained 350 students across 7 districts; curated TEDx Gateway"

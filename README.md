@@ -1,63 +1,49 @@
-# Jobbot
+# Jobbot (v2: Handoff v2 spec)
 
-Job application agent for Sandip Prakash. Discovers new postings every ~20 min, applies hard guardrails, scores fit,
-tailors a one-page resume from his own DOCX, fills simple Ashby / Greenhouse / Lever forms, sends one short outreach
-email per application, and logs everything to Notion. **Ships in dry-run: nothing submits or sends until you go live.**
+Finds new postings within minutes, filters with hard guardrails, scores fit, builds a one-page Cornell-format resume with **your own engine**
+(`resume_engine/build_cornell.py`, JSON spec per role), prepares form answers and a warm outreach email, and logs everything to Notion.
+Spec: `docs/SPEC_v2.md`. **It starts in Phase 1 (dry run): nothing is submitted or sent.**
 
-```
-discover ─► relevance ─► hard guardrails ─► score 0-10 ─► route ─► tailor resume ─► fill/submit ─► outreach ─► Notion
- (sources/)  (filters.py)  (filters.py)     (scoring.py)  7+ auto     (resume.py     (apply/forms.py) (apollo.py,  (notion.py)
-                                                          5-6 review   render.py)                    outreach.py)
-                                                          <5 drop
-```
-
-## Spec → code → test
-
-| Spec rule | Where | Tested |
+| Phase | Behavior | Set with |
 |---|---|---|
-| Skip explicit "no sponsorship"; apply if silent | `filters.explicit_no_sponsorship` | `test_filters.py` (7 refusals, 6 non-refusals) |
-| Skip U.S. Person / ITAR / clearance / citizenship | `filters.requires_us_status` | yes |
-| Skip contract / 1099 / agency | `filters.is_contract` (type, title, JD text, agency list) | yes |
-| Always answer Yes to sponsorship | `answers.answer` | yes, plus against a mock form |
-| Blocklist never auto-applied | `guardrails.yaml: blocklist` → status `reserved`, no resume/outreach | yes (15 names + 6 look-alikes that must NOT match) |
-| Active-thread flag, no application | `guardrails.yaml: active_threads`, `notify.py` | yes |
-| Cap 15–20/day, never twice per company+role | `state.py`, hard ceiling 20 in `config.py` | yes |
-| Salary = upper-middle of band; no band → hold | `answers.salary_pick` (70th percentile) | yes |
-| Story questions held; never invent claims | `answers.needs_story`, `grounding.py` | yes |
-| "7+ years", never "10+" | `profile.yaml`, `banned_phrases` | yes |
-| One-page Calibri resume from his DOCX, run-by-run replace | `resume.py` (edits only `<w:t>` text; sectPr/fonts/sizes asserted unchanged) | yes (real LibreOffice render) |
-| Order Arya→Samsung→Millennial→SPI→Kutung→GM, 3/1/2/2/2/1 | `resume.find_slots` fails loudly if the template differs | yes |
-| Spill → trim text, never fonts/margins | `resume.build_resume` swaps bullets to `short` variants | yes |
-| Summary opens with the target title; file `Sandip_Prakash_Resume_<Company>.pdf` | `resume.clean_title`, `safe_company` | yes |
-| Outreach: 3 sentences, 1 real JD requirement, 1 real achievement, 15-min ask, 1–2 numbers, no sponsorship/relocation, no "30+ GTMs"/"6.5M vehicles" | `outreach.validate` rejects, never sends a failing draft | yes |
-| Dry run first; go live on Ashby/Greenhouse/Lever only | `JOBBOT_MODE`, `pipeline.preflight`; everything else → review queue | yes (end-to-end offline) |
+| 1 Dry run (3-5 days) | Everything runs. Resume, form answers, email draft, Apollo contact logged to Notion. Nothing submits or sends. | `JOBBOT_PHASE=1` (default) |
+| 2 One-click approval | Score 7+ rows are fully prepared. You set **Status = approved** in Notion; the next cycle submits, then emails. | `JOBBOT_PHASE=2` |
+| 3 Auto | 7+ with no flags submits itself on Ashby/Greenhouse/Lever. Flagged -> review. | `JOBBOT_PHASE=3` **and** `phase3_approved_by_sandip: true` in `config/guardrails.yaml` |
 
-## Setup
+Workday is never submitted in any phase. Consulting roles are never auto-applied.
 
-1. **Secrets** (GitHub → Settings → Secrets → Actions): see `.env.example`. Keep this repo **private** (the resume template has your phone/email).
-2. **Notion**: `python -m jobbot.cli init-notion --parent <page id>` creates the review-queue DB; put its id in `NOTION_DATABASE_ID` and share the DB with your Notion integration.
-3. **Gmail**: `python scripts/gmail_auth.py` (send-only scope) → `GMAIL_REFRESH_TOKEN`.
-4. **Boards**: add Ashby/Greenhouse/Lever slugs to `config/companies.yaml`.
-5. **Fill `excluded_targets`** in `config/guardrails.yaml` (your top 10–15). Live mode refuses to start while it is empty.
-6. Run the **jobbot** workflow with mode `dry_run` for a few days; review `Notion` rows + the run artifact (resume PDFs, form screenshots, `log.jsonl`).
-7. Go live: set repo variable `JOBBOT_MODE=live`. `python -m jobbot.cli preflight` tells you what is missing.
+## What YOU need to do (Handoff section 12)
+1. **Keep this repo private** (resume facts, phone, email). Add GitHub **Actions secrets** (see `.env.example`): `ANTHROPIC_API_KEY`, `APOLLO_API_KEY`, `NOTION_TOKEN`, `NOTION_DATABASE_ID`, `GMAIL_*`, `NOTIFY_EMAIL`.
+2. **Notion**: create an integration, share a page with it, then `python -m jobbot.cli init-notion --parent <page id>` creates the review-queue database; put the id in `NOTION_DATABASE_ID`.
+3. **Gmail on sb2774@cornell.edu**: create a Google Cloud OAuth client (Desktop), enable the Gmail API, run `python scripts/gmail_auth.py` signed in as your Cornell account. If Cornell Workspace blocks the app, `preflight` stops with "GMAIL BLOCKED" and the agent will **not** use another mailbox.
+4. **Confirm `active_threads`** in `config/guardrails.yaml` (28 companies copied from the spec) and **fill `excluded_targets`** (your top 10-15). Add more names to `blocklist` for the "and similar large companies" part; the agent can't guess those.
+5. **Approve the drafted bullets** in `config/facts_bank.yaml` (see below), and the PMM / Creative resume bases (`samples/`).
+6. **Add job boards**: Ashby / Greenhouse / Lever slugs in `config/companies.yaml`.
+7. Run workflow **jobbot** (Actions tab) with phase 1. Review 10 dry-run entries in Notion before touching phase 2. (I could not run live discovery here: this sandbox cannot reach the job-board hosts.)
 
-Local: `pip install -e ".[dev]" && python -m pytest` (needs LibreOffice, poppler, Chromium). Try a resume: `python -m jobbot.cli resume --company Acme --title "Senior Product Marketing Manager"`.
+## Resume bases (drafted from section 11, for your approval)
+`samples/pmm`, `samples/pm`, `samples/creative` are real builds. **`pm.json` bullets are marked approved.** Everything I wrote myself is `approved: false`:
+`arya-agents-pmm`, `arya-kit`, `arya-email`, `mil-won`, `mil-nurture`, `mil-sumangali`, `mil-tata`, `spi-putchi`, `spi-testing`, `kut-launch`,
+plus the PMM/Creative **titles** and **summaries**, and the Skills vocabulary. Phase 1 uses them (and labels it); **phases 2-3 refuse to use unapproved bullets**. Flip `approved: true` once you've read each.
 
-## Hosting note
-GitHub Actions, not Vercel: the PDF render needs LibreOffice and Chromium, which don't fit Vercel functions. State persists on the `jobbot-state` branch; `concurrency` prevents overlapping cycles.
+## Where each rule lives (all covered by tests; `python -m pytest`, 175 tests)
+| Spec | Code |
+|---|---|
+| No-sponsorship skip / "currently authorized" -> review / US-person, ITAR, clearance / contract, 1099, part-time / pay < $120K / remote -> review | `filters.py` |
+| Blocklist, active-thread flag text, top-target exclusion, 30-day same-company, 15-20/day, ~25 emails/day, never twice | `filters.py`, `state.py`, `pipeline.py` |
+| Scoring: years vs 5 / 7+, 10+ drop, domain gap -2/review, people-mgmt flag, +1 bonus | `scoring.py` (LLM extracts facts; adjustments are code) |
+| Fixed answers, upper-middle salary, EEO decline, relocation yes | `answers.py` + `profile.yaml` |
+| Stops: CAPTCHA, login wall, work samples / portfolio / video / "share a thread", story questions | `answers.py`, `apply/forms.py` |
+| Never invent: Adobe, Canva, hands-on Google/LinkedIn Ads, HubSpot cert, channel management, 30+ GTMs, 6.5M vehicles, 20+ brands, 8+/10+ years | `grounding.py`, `profile.yaml` |
+| Email: 4 sentences, <90 words, no em-dashes/fluff/sponsorship/relocation, 1-2 grounded numbers, "I've applied", 15 min, no repeated sentences, lead number by job emphasis | `outreach.py` (a failing draft is never sent; no LLM key = no draft) |
+| Sends only from sb2774@cornell.edu; stops if mailbox differs/blocked | `outreach.verify_sender` |
+| Notion row per posting, statuses prepared -> approved -> submitted -> emailed -> replied, daily summary row | `notion.py` |
 
-## Not done / not verified (read before going live)
-- **Form filling is tested against mock forms only**, not live Ashby/Greenhouse/Lever pages. Real boards use custom dropdowns and captchas/emailed security codes; the filler **holds** on any of those and on any required field it can't answer. Expect a meaningful share of roles to land in review at first. Treat the dry-run screenshots as the acceptance test.
-- **Discovery**: Ashby/Greenhouse/Lever/HN are parsed against documented API shapes (fixture-tested, not hit live from this sandbox). Built In and career pages use JSON-LD and are best-effort (`builtin_enabled: false` by default). **Wellfound, YC Work at a Startup, Welcome to the Jungle are not implemented** (login / bot protection); roles from them appear only if they link to an Ashby/Greenhouse/Lever page that a listed board or career page covers. Workday is detected and always routed to review.
-- **Apollo free plan** may not expose people-search / email-reveal over API. The code never guesses addresses; with no verified email the row says `no_contact`.
-- **E-Verify** can't be checked automatically; only the contract/agency/1099 rules are enforced.
-- **Source-of-truth files** `Sandip_Job_Search_Context.md` and `Session_Context_Nov26_2026.md` were not in the upload. The bullet bank is built only from the two resumes provided. Add those files and re-check `config/bullet_bank.yaml`.
-- Added by me (not in the spec, easy to remove in `guardrails.yaml`): title-keyword + US-location relevance prefilter, 72h freshness window / first-run baseline (so the first run doesn't apply to an entire board's backlog), staffing-agency name list.
-
-## Open questions for Sandip
-1. **Years**: resumes say "8+ years", form answers must say "7+". Summary currently keeps your "8+" wording. Which wins on the resume?
-2. **Unapproved bullets** (`approved: false`): the "28-person team / 20+ brands" bullet conflicts with "10+ clients"; the "paid social & **search** campaigns" bullet touches Google Ads, which isn't confirmed. Approve, edit or delete.
-3. **Date conflicts**: Kutung is Mar 2021–Nov 2022 in the DOCX, Jan 2021–Dec 2022 in the PDF; Millennial title differs between files. Template dates are left as-is.
-4. In the DOCX template the Shiv Nadar line wraps and leaves "2018" alone on a line (template quirk; not a slot I edit). Shorten that line in the template to remove it.
-5. Your DOCX embeds the bullet font Noto Sans Symbols; LibreOffice lacks the glyph and its fallback inflates line height so the *unmodified* template spills to page 2. The PDF render therefore swaps only the bullet-glyph font to Carlito (`render.RENDER_BULLET_FONT`). Text, margins and sizes are untouched.
+## Not verified / known limits
+- **Form filling is tested on mock forms only**, never on live Ashby/Greenhouse/Lever. It holds on captchas, emailed security codes, custom dropdowns it can't drive, and any required field it can't answer. Judge it by the dry-run screenshots (run artifact).
+- **Discovery parsers** follow the documented APIs but were not run live. Built In / career pages (JSON-LD) are best effort, off by default. **Wellfound, YC Work at a Startup and Welcome to the Jungle are not implemented** (login / bot protection).
+- **Apollo free plan** may not allow API people-search or email reveal. The agent never guesses emails: no verified email = `no_contact`.
+- Notion PDF attachment uses the File Upload API (untested); the row also links the Actions run artifacts.
+- Email "warmth" depends on the LLM; the validator checks structure/facts, not tone. The opener's detail comes only from the job description (it can't know what the contact wrote).
+- Seen store is JSON on the `jobbot-state` branch (not SQLite). E-Verify can't be checked automatically.
+- GitHub Actions cron can lag several minutes.

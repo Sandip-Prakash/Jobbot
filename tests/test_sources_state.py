@@ -64,9 +64,9 @@ def test_state_cap_and_roles(tmp_path):
 
 
 def test_daily_cap_hard_ceiling(monkeypatch):
-    monkeypatch.setitem(config.guardrails(), "daily_auto_apply_cap", 99)
+    monkeypatch.setitem(config.guardrails(), "daily_apps_cap", 99)
     config.guardrails.cache_clear()
-    assert config.guardrails()["daily_auto_apply_cap"] <= 20
+    assert config.guardrails()["daily_apps_cap"] <= 20
 
 
 def test_first_run_baselines_old_postings(monkeypatch):

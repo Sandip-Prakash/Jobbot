@@ -49,7 +49,8 @@ def test_full_time_passes():
 
 
 @pytest.mark.parametrize("company", ["Microsoft", "Google LLC", "Amazon Web Services", "Meta Platforms", "OpenAI", "Perplexity AI",
-                                     "Anthropic", "NVIDIA", "Salesforce", "Snowflake", "Stripe", "Netflix", "TikTok", "Apple", "GitHub"])
+                                     "Anthropic", "NVIDIA", "Salesforce", "Snowflake", "Stripe", "Netflix", "TikTok", "Apple", "GitHub",
+                                     "McKinsey & Company", "Boston Consulting Group", "Bain & Company", "Goldman Sachs", "JPMorgan Chase", "Morgan Stanley"])
 def test_blocklist_is_reserved(company):
     assert filters.apply_guardrails(mkjob(company=company)).action == "reserved"
 
@@ -63,7 +64,8 @@ def test_blocklist_by_board_slug():
     assert filters.apply_guardrails(mkjob(company="Some Name", board="openai")).action == "reserved"
 
 
-@pytest.mark.parametrize("company", ["Chime", "Brex", "Hilton", "Hinge Health", "Hilton Worldwide"])
+@pytest.mark.parametrize("company", ["Chime", "Brex", "Hilton", "Hinge Health", "Gladly", "Productboard", "Cvent", "Gusto", "Letter AI", "Zoom", "Samsung",
+                                     "Axon", "Observe.AI", "Walmart", "Atomic Asher", "Hilton Worldwide"])
 def test_active_threads_held(company):
     assert filters.apply_guardrails(mkjob(company=company)).action == "held_active"
 
@@ -82,6 +84,49 @@ def test_blocklist_beats_skip_reasons():   # reserved companies are never touche
     ("Senior Product Marketing Manager", "New York, NY", True), ("Lifecycle Marketing Manager", "Remote - US", True),
     ("Staff Software Engineer", "New York, NY", False), ("Product Marketing Manager", "London, UK", False),
     ("Product Marketing Manager", "", True), ("Account Executive", "NYC", False), ("Growth Marketing Manager", "Toronto, Canada", False),
+    ("Creative Strategist", "Brooklyn, NY", True), ("Forward Deployed Creative", "San Francisco, CA", True), ("Product Manager, AI", "Bangalore, India", False),
 ])
 def test_relevance(title, loc, ok):
     assert filters.is_relevant(mkjob(title=title, location=loc))[0] is ok
+
+
+# ---------------- Handoff v2 additions
+def test_must_be_currently_authorized_goes_to_review_not_skip():
+    r = filters.apply_guardrails(mkjob(desc="Candidates must be currently authorized to work in the US."))
+    assert r.action == "pass" and any("authorized" in x for x in r.flags)
+
+
+def test_authorized_without_sponsorship_still_skips():
+    assert filters.apply_guardrails(mkjob(desc="Must be authorized to work in the US without sponsorship now or in the future.")).action == "skip"
+
+
+def test_not_able_to_support_visas_skips():
+    assert filters.apply_guardrails(mkjob(desc="We are not able to support visas for this role.")).action == "skip"
+
+
+def test_remote_goes_to_review():
+    assert filters.apply_guardrails(mkjob(location="Remote - US")).flags
+    assert filters.apply_guardrails(mkjob(remote=True)).flags
+    assert not filters.apply_guardrails(mkjob(location="New York, NY")).flags
+
+
+def test_part_time_skipped():
+    assert filters.apply_guardrails(mkjob(employment_type="Part-time")).action == "skip"
+    assert filters.apply_guardrails(mkjob(title="Marketing Manager (Part-Time)")).action == "skip"
+
+
+def test_pay_floor():
+    j = mkjob(); j.comp_min, j.comp_max = 90000, 115000
+    assert filters.apply_guardrails(j).action == "skip"
+    j.comp_max = 125000
+    assert filters.apply_guardrails(j).action == "pass"
+    assert filters.apply_guardrails(mkjob()).action == "pass"      # no band listed -> proceed
+
+
+def test_consulting_roles_flagged():
+    assert filters.apply_guardrails(mkjob(title="Strategy Consultant, Product Marketing")).flags
+
+
+def test_sponsorship_text_captured():
+    r = filters.apply_guardrails(mkjob(desc="Great team. We offer visa sponsorship for strong candidates. Apply now."))
+    assert "visa sponsorship" in r.sponsor_text

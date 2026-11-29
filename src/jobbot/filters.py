@@ -1,7 +1,7 @@
 """Hard guardrails (spec section 2). Pure functions, no I/O - heavily unit-tested."""
 from __future__ import annotations
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from . import config
 from .models import Job, norm
 
@@ -15,7 +15,11 @@ _NO_SPONSOR = [
     r"(?:now\s+or\s+in\s+the\s+future|current\s+or\s+future)[^.]{0,40}sponsorship",
     r"must\s+(?:not\s+)?(?:require|need)\s+(?:visa\s+)?sponsorship",
     r"sponsorship\s+(?:will\s+)?not\s+be\s+(?:available|provided|offered)",
+    r"not\s+(?:able|in a position)\s+to\s+(?:support|provide|offer)\s+(?:\w+\s+){0,2}(?:visas?|work\s+authorization|immigration)",
+    r"(?:unable|cannot|can't|will not|do not)\s+(?:to\s+)?(?:support|provide|offer)\s+(?:\w+\s+){0,2}(?:visas?|work\s+authorization)",
 ]
+# "must be currently authorized to work in the US" is NOT a skip (Handoff v2 s4): it goes to the review queue.
+_AUTH_STATEMENT = [r"(?:currently|presently)\s+(?:legally\s+)?authorized\s+to\s+work", r"must\s+(?:be\s+)?(?:legally\s+)?authorized\s+to\s+work\s+in\s+the\s+(?:u\.?s\.?|united\s+states)"]
 _POS_SPONSOR = re.compile(r"(?:will|can|able to|happy to|do|does|may)\s+(?:\w+\s+){0,2}?sponsor|sponsorship\s+(?:is\s+)?(?:available|offered|provided)|visa sponsorship\s+available", re.I)
 
 _US_PERSON = [
@@ -39,9 +43,11 @@ _CONTRACT_TITLE = re.compile(r"\((?:contract|contractor|temp|temporary|1099|c2c)
 
 @dataclass
 class FilterResult:
-    action: str          # pass | skip | reserved | held_active | irrelevant
+    action: str          # pass | skip | reserved | held_active
     reason: str = ""
     detail: str = ""
+    flags: list = field(default_factory=list)   # reasons that force the review queue even for a 7+ score
+    sponsor_text: str = ""                      # what the posting says about sponsorship / authorization
 
 
 def _hit(patterns, text):
@@ -56,7 +62,7 @@ def _hit(patterns, text):
 def explicit_no_sponsorship(text: str) -> str | None:
     """Return the offending snippet if the posting explicitly refuses sponsorship."""
     for sent in re.split(r"(?<=[.;!?\n])\s+", text):
-        if "sponsor" not in sent.lower():
+        if not re.search(r"sponsor|visa|work authori[sz]ation|immigration", sent, re.I):
             continue
         if _POS_SPONSOR.search(sent) and not re.search(r"\b(?:not|no|unable|cannot|can't|won't|without)\b", sent, re.I):
             continue
@@ -68,6 +74,37 @@ def explicit_no_sponsorship(text: str) -> str | None:
 
 def requires_us_status(text: str) -> str | None:
     return _hit(_US_PERSON, text)
+
+
+_PART_TIME = re.compile(r"\bpart[- ]time\b", re.I)
+
+
+def is_part_time(job: Job) -> str | None:
+    if _PART_TIME.search(job.employment_type or "") or _PART_TIME.search(job.title):
+        return "part-time"
+    m = _PART_TIME.search(job.description or "")
+    return job.description[max(0, m.start() - 30): m.end() + 30].replace("\n", " ") if m else None
+
+
+def pay_too_low(job: Job) -> bool:
+    floor = config.guardrails().get("min_base_pay", 120000)
+    return bool(job.comp_max and job.comp_max >= 20000 and job.comp_max < floor)
+
+
+def sponsorship_text(text: str) -> str:
+    for sent in re.split(r"(?<=[.;!?\n])\s+", text or ""):
+        if re.search(r"sponsor|visa|authori[sz]ed to work|work authori[sz]ation|immigration", sent, re.I):
+            return sent.strip()[:300]
+    return ""
+
+
+def is_remote(job: Job) -> bool:
+    return bool(job.remote) or bool(re.search(r"\bremote\b", job.location or "", re.I))
+
+
+def is_consulting(job: Job) -> bool:
+    t = job.title.lower()
+    return any(w in t for w in config.guardrails().get("consulting_title_words", []))
 
 
 def is_contract(job: Job) -> str | None:
@@ -149,18 +186,30 @@ def _us_location(job: Job) -> bool:
 
 
 def apply_guardrails(job: Job) -> FilterResult:
-    """Order matters: reserved companies first (never touched), then legal-status skips."""
+    """Order matters: reserved companies first (never touched), then legal-status skips, then review flags."""
     if (b := blocklisted(job)):
-        return FilterResult("reserved", f"blocklisted company ({b}): Sandip talks to hiring managers first")
+        return FilterResult("reserved", f"blocklisted company ({b}): Sandip contacts these himself")
     if (x := excluded_target(job)):
         return FilterResult("reserved", f"top-target company ({x}): Sandip handles it himself")
     if (a := active_thread(job)):
         return FilterResult("held_active", f"active thread with {a}")
     if (c := is_contract(job)):
-        return FilterResult("skip", "contract / 1099 / agency role (STEM OPT needs W-2 E-Verify employer)", c)
+        return FilterResult("skip", "contract / 1099 / agency role (STEM OPT needs a W-2 E-Verify employer)", c)
+    if (c := is_part_time(job)):
+        return FilterResult("skip", "part-time role (STEM OPT needs 20+ paid hours/week)", c)
     text = f"{job.title}\n{job.description}"
+    st = sponsorship_text(text)
     if (s := explicit_no_sponsorship(text)):
-        return FilterResult("skip", "explicitly no sponsorship", s)
+        return FilterResult("skip", "explicitly no sponsorship", s, sponsor_text=st)
     if (u := requires_us_status(text)):
-        return FilterResult("skip", "requires U.S. person / ITAR / clearance / citizenship", u)
-    return FilterResult("pass")
+        return FilterResult("skip", "requires U.S. person / ITAR / clearance / citizenship", u, sponsor_text=st)
+    if pay_too_low(job):
+        return FilterResult("skip", f"base pay tops out at ${job.comp_max:,.0f}, below ${config.guardrails()['min_base_pay']:,}", sponsor_text=st)
+    flags = []
+    if is_remote(job):
+        flags.append("remote role: Sandip checks the OPT rules")
+    if _hit(_AUTH_STATEMENT, text):
+        flags.append("posting says 'must be currently authorized to work in the US'")
+    if is_consulting(job):
+        flags.append("consulting role: never auto-applied")
+    return FilterResult("pass", flags=flags, sponsor_text=st)

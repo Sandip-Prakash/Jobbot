@@ -5,8 +5,9 @@ from . import config
 from .outreach import gmail_available, send_gmail
 
 
-def flag_message(company: str, kind: str = "application or referral") -> str:
-    return f"New {company} role posted, held because your {kind} is in progress."
+def flag_message(company: str) -> str:
+    kind = config.guardrails().get("active_thread_kind", "referral/application/conversation")
+    return f"New {company} role posted. Held because your {kind} is in progress."
 
 
 def send_flag(company: str, job_title: str, url: str, live: bool) -> str:

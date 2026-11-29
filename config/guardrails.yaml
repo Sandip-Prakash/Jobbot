@@ -1,11 +1,16 @@
-mode_default: dry_run             # dry_run | live   (override with JOBBOT_MODE)
-daily_auto_apply_cap: 15          # spec: 15-20. Hard ceiling enforced in code: 20
-daily_outreach_cap: 30
-score_auto_apply: 7
+# ---- rollout (Handoff v2 section 6). Env JOBBOT_PHASE overrides.
+phase_default: 1                 # 1 dry run | 2 one-click approval in Notion | 3 auto mode
+phase3_approved_by_sandip: false # must be set true by Sandip before phase 3 can run
+daily_apps_cap: 15               # spec 15-20; hard ceiling 20 in code
+daily_emails_cap: 25
+same_company_days: 30            # no second application to a company within N days without approval
+score_auto: 7
 score_review: 5
-max_posting_age_hours: 72         # first sight of a posting older than this is baselined, not processed
+min_base_pay: 120000             # skip when the posted band tops out below this
+max_posting_age_hours: 72        # first sight of a source: older postings are baselined, not processed
 
-# Never auto-apply (Sandip talks to hiring managers first). Logged as "reserved", nothing sent.
+# Never auto-apply or email (aliases are matched as whole words, so "Metabase" != "Meta").
+# "...and similar large companies": add more names here; the agent cannot guess them.
 blocklist:
   Microsoft: [microsoft, github, linkedin corporation]
   Google: [google, alphabet, deepmind, waymo, youtube]
@@ -21,23 +26,29 @@ blocklist:
   Stripe: [stripe]
   Netflix: [netflix]
   TikTok: [tiktok, bytedance]
+  McKinsey: [mckinsey, mckinsey and company]
+  BCG: [bcg, boston consulting group]
+  Bain: [bain, bain and company]
+  Goldman Sachs: [goldman sachs, goldman]
+  JPMorgan: [jpmorgan, jpmorgan chase, jp morgan, j p morgan]
+  Morgan Stanley: [morgan stanley]
 
-# Active threads: don't apply, send Sandip a flag instead.
-active_threads:
-  Chime:       {kind: application_or_referral}
-  Brex:        {kind: application_or_referral}
-  Hilton:      {kind: application_or_referral}
-  Hinge Health: {kind: application_or_referral}
+# Active threads: don't apply or email; send Sandip a flag. CONFIRM THIS LIST (open item #4).
+active_threads: [Chime, Brex, Hilton, Hinge Health, Gladly, Productboard, Cvent, Gusto, Letter AI, Zoom, Alcatraz, Hexmodal,
+                 Wispr Flow, Retell AI, Base44, Gen, Walmart, Pangram Labs, Samsung, Axon, Observe.AI, MedComm, Spaceti,
+                 Founder Collective, Basware, Veel, SAIL, Atomic Asher]
+active_thread_kind: "referral/application/conversation"
 
-# TODO(Sandip): list your top 10-15 target companies. You handle these yourself; the agent logs but never applies or emails.
+# TODO(Sandip): your top 10-15 target companies (you handle these yourself; never applied to or emailed).
 excluded_targets: []
-acknowledge_empty_excluded_targets: false   # live mode refuses to start until this list is filled or this is set true
+acknowledge_empty_excluded_targets: false
 
-# Staffing / agency employers (STEM OPT needs a W-2 E-Verify employer, no contract work)
-agency_names: [robert half, randstad, teksystems, insight global, kforce, apex systems, aerotek, experis, manpower, hays, adecco, jobot, cybercoders, collabera, kelly services, volt, revature, lensa, talentburst, motion recruitment, mondo, creative circle, the judge group]
+agency_names: [robert half, randstad, teksystems, insight global, kforce, apex systems, aerotek, experis, manpower, hays, adecco, jobot, cybercoders, collabera, kelly services, volt, revature, talentburst, motion recruitment, mondo, creative circle, the judge group]
 
-relevance:
-  title_keywords: [product marketing, pmm, go-to-market, gtm, growth marketing, lifecycle, product manager, product management, marketing manager, marketing strategy, strategy & operations, strategy and operations, business operations, bizops, sales enablement, enablement, launch, partner marketing, demand generation, content marketing, brand marketing, ai product, product operations, growth manager, head of marketing, director of marketing, marketing lead, founding marketer, product strategy]
-  title_exclude: [software engineer, backend, frontend, front-end, back-end, data scientist, machine learning engineer, devops, site reliability, security engineer, accountant, nurse, driver, attorney, counsel, intern, internship, recruiter, sdr, bdr, account executive, designer]
-  # roles must be US-based or remote-US
+# Consulting roles are never auto-applied.
+consulting_title_words: [consultant, consulting, management consulting, strategy consultant]
+
+relevance:     # silent pre-filter (counted in the daily summary, not logged per job)
+  title_keywords: [product marketing, pmm, go-to-market, gtm, product manager, product management, product strategy, growth, lifecycle, marketing manager, marketing strategy, strategy & operations, strategy and operations, bizops, sales enablement, enablement, launch, partner marketing, content marketing, ai product, product operations, head of marketing, marketing lead, founding marketer, creative strategist, creative technologist, creator marketing, forward deployed, creative strategy, brand strategy]
+  title_exclude: [software engineer, backend, frontend, front-end, back-end, data scientist, machine learning engineer, devops, site reliability, security engineer, accountant, nurse, driver, attorney, counsel, intern, internship, recruiter, sdr, bdr, account executive, designer, director of engineering]
   us_only: true

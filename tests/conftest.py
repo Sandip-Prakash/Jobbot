@@ -7,7 +7,7 @@ from jobbot.models import Job
 def tmp_dirs(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "OUT_DIR", tmp_path / "out")
     monkeypatch.setattr(config, "STATE_DIR", tmp_path / "state")
-    for k in ("JOBBOT_MODE", "ANTHROPIC_API_KEY", "NOTION_TOKEN", "APOLLO_API_KEY", "GMAIL_CLIENT_ID"):
+    for k in ("JOBBOT_MODE", "JOBBOT_PHASE", "ANTHROPIC_API_KEY", "NOTION_TOKEN", "APOLLO_API_KEY", "GMAIL_CLIENT_ID"):
         monkeypatch.delenv(k, raising=False)
     config.reset_caches()
     yield

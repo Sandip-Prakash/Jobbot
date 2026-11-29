@@ -121,6 +121,8 @@ def apply(job: Job, resume_pdf: Path, submit: bool, shots_dir: Path | None = Non
                 if btn: btn.click(); page.wait_for_timeout(1500)
             if page.query_selector(CAPTCHA):
                 return ApplyResult("held", "captcha challenge present")
+            if page.query_selector("input[type=password]") or re.search(r"create (?:an )?account|sign in to (?:apply|continue)|log ?in to apply", page.inner_text("body"), re.I):
+                return ApplyResult("held", "login wall or account creation required")
             fields = page.evaluate(JS_FIELDS)
             actions, held = plan_fields(fields, job)
             if not any(a["kind"] == "file" for a in actions):

@@ -9,7 +9,6 @@ ROOT = Path(os.environ.get("JOBBOT_ROOT", Path(__file__).resolve().parents[2]))
 CONFIG_DIR = ROOT / "config"
 STATE_DIR = ROOT / "state"
 OUT_DIR = ROOT / "out"
-TEMPLATE = ROOT / "templates" / "Sandip_Resume_Template.docx"
 HARD_DAILY_CEILING = 20  # spec: 15-20 per day, never more
 
 
@@ -25,7 +24,7 @@ def profile() -> dict:
 @lru_cache(maxsize=1)
 def guardrails() -> dict:
     g = _load("guardrails.yaml")
-    g["daily_auto_apply_cap"] = min(int(g.get("daily_auto_apply_cap", 15)), HARD_DAILY_CEILING)
+    g["daily_apps_cap"] = min(int(g.get("daily_apps_cap", 15)), HARD_DAILY_CEILING)
     return g
 
 
@@ -36,18 +35,26 @@ def companies() -> dict:
 
 @lru_cache(maxsize=1)
 def bank() -> dict:
-    return _load("bullet_bank.yaml")
+    return _load("facts_bank.yaml")
+
+
+def phase() -> int:
+    """1 dry run | 2 one-click approval | 3 auto. Phase 3 also needs phase3_approved_by_sandip: true."""
+    ph = int(os.environ.get("JOBBOT_PHASE") or guardrails().get("phase_default", 1))
+    if ph not in (1, 2, 3):
+        raise ValueError(f"JOBBOT_PHASE must be 1, 2 or 3, got {ph}")
+    if ph == 3 and not guardrails().get("phase3_approved_by_sandip"):
+        raise ValueError("phase 3 (auto mode) needs `phase3_approved_by_sandip: true` in guardrails.yaml, set by Sandip")
+    return ph
 
 
 def mode() -> str:
-    m = os.environ.get("JOBBOT_MODE") or guardrails().get("mode_default", "dry_run")
-    if m not in ("dry_run", "live"):
-        raise ValueError(f"JOBBOT_MODE must be dry_run or live, got {m!r}")
-    return m
+    return {1: "phase1_dry_run", 2: "phase2_approval", 3: "phase3_auto"}[phase()]
 
 
 def is_live() -> bool:
-    return mode() == "live"
+    """Anything beyond phase 1 can submit/send (phase 2 only after an explicit approval)."""
+    return phase() >= 2
 
 
 def reset_caches() -> None:
